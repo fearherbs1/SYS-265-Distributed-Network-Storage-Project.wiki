@@ -29,8 +29,9 @@
     firewall-cmd --reload 
 
 You should now see the interface at first_node_ip:30638 in a web browser
-
-
+![Figure 1](https://cdn.discordapp.com/attachments/824661154017050664/829115809477034014/unknown.png)
+![](https://cdn.discordapp.com/attachments/824661154017050664/829115896425349171/unknown.png)
+![](https://cdn.discordapp.com/attachments/824661154017050664/829115935716540446/unknown.png)
 ## Setup the second & third nodes (osd 2 and 3):
 
 ### Code for Nodes 2 and 3:
@@ -42,7 +43,7 @@ You should now see the interface at first_node_ip:30638 in a web browser
 
     sudo vim /etc/xos/xtreemfs/osdconfig.properties
 
-change dir_service.host to node 1's ip
+Then change dir_service.host to node 1's ip
 
 ### Firewall setup of Nodes 2 and 3:
 
@@ -108,3 +109,4 @@ Finally, create a new file and check its policies with following set of commands
     xtfsutil -l dfsstorage/policytest.txt
 
 If everything is setup correctly, you should now see that the data is replicated across all 3 of the nodes!
+![Figure 2](https://media.discordapp.net/attachments/824661154017050664/829116039932411944/unknown.png)
