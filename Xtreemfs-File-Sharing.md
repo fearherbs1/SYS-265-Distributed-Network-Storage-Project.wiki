@@ -86,8 +86,8 @@ Now we should be able to put something in the volume and replicate it. We did th
 
     xtfsutil dfsstorage/data.txt
 
-Check and see that the osd's show up and are available for replication with the following command:
-    xtfsutil -l dfsstorage/data.txt
+Check and see that the osd's show up and are available for replication with the following command:  
+    `xtfsutil -l dfsstorage/data.txt`
 
 Now set the replication mode to read/write replication with majority voting to the file with the command:
 
