@@ -1,122 +1,110 @@
-xtreemfs setup 
+# xtreemFS Setup
 
-first node osd, dir service and metadata service
+## Set up the first node as an osd, with dir service and metadata service enabled.
 
-cd /etc/yum.repos.d/
-wget "http://download.opensuse.org/repositories/home:/xtreemfs/CentOS_7/home:xtreemfs.repo"
+### Code used for setup of First Node
+    cd /etc/yum.repos.d/
+    wget "http://download.opensuse.org/repositories/home:/xtreemfs/CentOS_7/home:xtreemfs.repo"
 
-yum install xtreemfs-server
-yum install xtreemfs-client
+    yum install xtreemfs-server
+    yum install xtreemfs-client
 
+    /etc/init.d/xtreemfs-dir start
 
-/etc/init.d/xtreemfs-dir start
+    /etc/init.d/xtreemfs-mrc start
 
-/etc/init.d/xtreemfs-mrc start
+    /etc/init.d/xtreemfs-osd start
 
-/etc/init.d/xtreemfs-osd start
+    modprobe fuse
 
-modprobe fuse
+    firewall-cmd --add-port=30638/tcp --permanent
+    firewall-cmd --add-port=30638/udp --permanent
 
-firewall-cmd --add-port=30638/tcp --permanent
-firewall-cmd --add-port=30638/udp --permanent
+    firewall-cmd --add-port=32638/udp --permanent
+    firewall-cmd --add-port=32638/tcp --permanent
 
-firewall-cmd --add-port=32638/udp --permanent
-firewall-cmd --add-port=32638/tcp --permanent
+    firewall-cmd --add-port=32640/tcp --permanent
+    firewall-cmd --add-port=32640/udp --permanent
 
-firewall-cmd --add-port=32640/tcp --permanent
-firewall-cmd --add-port=32640/udp --permanent
+    firewall-cmd --reload 
 
-firewall-cmd --reload 
-
-
-should now see interface at ip:30638
-
-
-second & third node (osd 2 and 3):
+You should now see the interface at first_node_ip:30638 in a web browser
 
 
-cd /etc/yum.repos.d/
-wget "http://download.opensuse.org/repositories/home:/xtreemfs/CentOS_7/home:xtreemfs.repo"
+## Setup the second & third nodes (osd 2 and 3):
 
-yum install xtreemfs-server
+### Code for Nodes 2 and 3:
 
-(do this as root)
-vim /etc/xos/xtreemfs/osdconfig.properties
+    cd /etc/yum.repos.d/
+    wget "http://download.opensuse.org/repositories/home:/xtreemfs/CentOS_7/home:xtreemfs.repo"
+
+    yum install xtreemfs-server
+
+    sudo vim /etc/xos/xtreemfs/osdconfig.properties
 
 change dir_service.host to node 1's ip
 
-firewall: 
+### Firewall setup of Nodes 2 and 3:
 
-firewall-cmd --add-port=30638/tcp --permanent
-firewall-cmd --add-port=30638/udp --permanent
+    firewall-cmd --add-port=30638/tcp --permanent
+    firewall-cmd --add-port=30638/udp --permanent
 
-firewall-cmd --add-port=32638/udp --permanent
-firewall-cmd --add-port=32638/tcp --permanent
+    firewall-cmd --add-port=32638/udp --permanent
+    firewall-cmd --add-port=32638/tcp --permanent
 
-firewall-cmd --add-port=32640/tcp --permanent
-firewall-cmd --add-port=32640/udp --permanent
+    firewall-cmd --add-port=32640/tcp --permanent
+    firewall-cmd --add-port=32640/udp --permanent
 
-firewall-cmd --reload 
+    firewall-cmd --reload 
 
-start our osd service with:
+Start the osd service using the following code:
 
-/etc/init.d/xtreemfs-osd start
+    /etc/init.d/xtreemfs-osd start
 
+You should now see 3 "SERVICE_TYPE_OSD" entries on the webui. This is the minimum amount we need for file replication.
 
-You should now see 3 "SERVICE_TYPE_OSD" entries on the webui. this is the min we need for replication.
+## Setup File Replication:
 
-setup file replication:
+Go onto the first node where the client is installed and make and mount a volume. This is done with the following commands:
 
+    cd ~
 
-go onto our first node where the client is installed and make and mount a volume:
+    mkdir dfsstorage
 
-cd ~
+    mkfs.xtreemfs localhost/dfsstorage
 
-mkdir dfsstorage
+    mount.xtreemfs localhost/dfsstorage ~/dfsstorage/
 
-mkfs.xtreemfs localhost/dfsstorage
+Now we should be able to put something in the volume and replicate it. We did this with the following commands:
 
-mount.xtreemfs localhost/dfsstorage ~/dfsstorage/
+    cd dfsstorage
 
+    echo "hi here is some data" > data.txt
 
-now we can put somehting in the voulme and replicate it:
+    check and see that the file is not replicated currently:
 
-cd dfsstorage
+    xtfsutil dfsstorage/data.txt
 
-echo "hi here is some data" > data.txt
+Check and see that the osd's show up and are available for replication with the following command:
+    xtfsutil -l dfsstorage/data.txt
 
-check and see that the file is not replicated currently:
+Now set the replication mode to read/write replication with majority voting to the file with the command:
 
-xtfsutil dfsstorage/data.txt
+    xtfsutil -r WqRq dfsstorage/data.txt
 
-check and see that our osd's show up and are available for replication:
- xtfsutil -l dfsstorage/data.txt
+Then add our replicas using the command:
 
-set the replication mode to read/write replication with majority voting to our file:
+    xtfsutil -a auto dfsstorage/data.txt
 
-xtfsutil -r WqRq dfsstorage/data.txt
+If that works then we can set our default policy to replicate all new files to the volume
+this only changes the policy for new files and not old ones. Use the following command to do so:
 
+    xtfsutil --set-drp --replication-policy WqRq --replication-factor 3 dfsstorage/
 
-add our replicas:
+Finally, create a new file and check its policies with following set of commands:
 
-xtfsutil -a auto dfsstorage/data.txt
+    echo "new data" > policytest.txt
 
-if that works then we can set our defuallt policy  to replicate all new files to the volume
-this only chnages the policy for new files and not old ones:
+    xtfsutil -l dfsstorage/policytest.txt
 
-xtfsutil --set-drp --replication-policy WqRq --replication-factor 3 dfsstorage/
-
-then create a new file and check its policy:
-
-echo "new data" > policytest.txt
-
-xtfsutil -l dfsstorage/policytest.txt
-
-you should now see that the data is replicated across all 3 of the nodes!
-
-
-
-
-
-
-
+If everything is setup correctly, you should now see that the data is replicated across all 3 of the nodes!
