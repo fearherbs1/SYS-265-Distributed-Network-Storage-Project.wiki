@@ -36,7 +36,8 @@ firewall-cmd --add-port=32640/udp --permanent
 firewall-cmd --reload 
 ```
 
-You should now see the interface at first_node_ip:30638 in a web browser
+### You should now see the interface at first_node_ip:30638 in a web browser:  
+
 ![Figure 1](https://cdn.discordapp.com/attachments/824661154017050664/829115809477034014/unknown.png)
 ![](https://cdn.discordapp.com/attachments/824661154017050664/829115896425349171/unknown.png)
 ![](https://cdn.discordapp.com/attachments/824661154017050664/829115935716540446/unknown.png)
