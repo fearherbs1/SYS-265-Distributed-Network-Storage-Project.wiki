@@ -42,35 +42,41 @@ Setup Our firewall Rules:
 ![](https://cdn.discordapp.com/attachments/824661154017050664/829115935716540446/unknown.png)
 ## Setup the second & third nodes (osd 2 and 3):
 
-### Code for Nodes 2 and 3:
+### Commands for Nodes 2 and 3:
 
-    cd /etc/yum.repos.d/
-    wget "http://download.opensuse.org/repositories/home:/xtreemfs/CentOS_7/home:xtreemfs.repo"
+Add The Repo:  
+`cd /etc/yum.repos.d/`  
+`wget "http://download.opensuse.org/repositories/home:/xtreemfs/CentOS_7/home:xtreemfs.repo"`
 
-    yum install xtreemfs-server
+Install the Server:  
+`yum install xtreemfs-server`
+ 
+We then need to edit the OSD config to point this node at our first node.  
+To do this we first open the properties file:  
+`sudo vim /etc/xos/xtreemfs/osdconfig.properties`  
 
-    sudo vim /etc/xos/xtreemfs/osdconfig.properties
+Then `change dir_service.host` to node 1's ip and save and exit
+Example:  
+`dir_service.host = 192.168.1.100`
 
-Then change dir_service.host to node 1's ip
+Setup Our firewall Rules:  
 
-### Firewall setup of Nodes 2 and 3:
+`firewall-cmd --add-port=30638/tcp --permanent`  
+`firewall-cmd --add-port=30638/udp --permanent`  
 
-    firewall-cmd --add-port=30638/tcp --permanent
-    firewall-cmd --add-port=30638/udp --permanent
+`firewall-cmd --add-port=32638/udp --permanent`  
+`firewall-cmd --add-port=32638/tcp --permanent`  
 
-    firewall-cmd --add-port=32638/udp --permanent
-    firewall-cmd --add-port=32638/tcp --permanent
+`firewall-cmd --add-port=32640/tcp --permanent`  
+`firewall-cmd --add-port=32640/udp --permanent`  
 
-    firewall-cmd --add-port=32640/tcp --permanent
-    firewall-cmd --add-port=32640/udp --permanent
+`firewall-cmd --reload` 
 
-    firewall-cmd --reload 
+Start just the osd service using the following command:  
 
-Start the osd service using the following code:
+`/etc/init.d/xtreemfs-osd start`  
 
-    /etc/init.d/xtreemfs-osd start
-
-You should now see 3 "SERVICE_TYPE_OSD" entries on the webui. This is the minimum amount we need for file replication.
+You should now see 3 "SERVICE_TYPE_OSD" entries on the webui. This is the minimum amount we need for file replication.  
 
 ## Setup File Replication:
 
