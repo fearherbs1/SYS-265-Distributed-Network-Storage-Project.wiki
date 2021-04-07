@@ -1,22 +1,28 @@
 # xtreemFS Setup
 
-## Set up the first node as an osd, with dir service and metadata service enabled.
+## Set up the first node as an osd, with directory service and metadata service enabled.
 
-### Code used for setup of First Node
-    cd /etc/yum.repos.d/
-    wget "http://download.opensuse.org/repositories/home:/xtreemfs/CentOS_7/home:xtreemfs.repo"
+### First Node Setup:
+    Add The Repo:  
+    `cd /etc/yum.repos.d/`  
+    `wget "http://download.opensuse.org/repositories/home:/xtreemfs/CentOS_7/home:xtreemfs.repo"`
+  
+    Install the Client and the server:  
+    `yum install xtreemfs-server`
+    `yum install xtreemfs-client`
 
-    yum install xtreemfs-server
-    yum install xtreemfs-client
+    Start the Directory, Metadata, and OSD Services:  
+    `/etc/init.d/xtreemfs-dir start`
 
-    /etc/init.d/xtreemfs-dir start
+    `/etc/init.d/xtreemfs-mrc start`
 
-    /etc/init.d/xtreemfs-mrc start
+    `/etc/init.d/xtreemfs-osd start`
 
-    /etc/init.d/xtreemfs-osd start
+    Load the FUSE kernel module:  
+    `modprobe fuse`  
 
-    modprobe fuse
-
+    Setup Our firewall Rules:  
+```
     firewall-cmd --add-port=30638/tcp --permanent
     firewall-cmd --add-port=30638/udp --permanent
 
@@ -27,6 +33,7 @@
     firewall-cmd --add-port=32640/udp --permanent
 
     firewall-cmd --reload 
+```
 
 You should now see the interface at first_node_ip:30638 in a web browser
 ![Figure 1](https://cdn.discordapp.com/attachments/824661154017050664/829115809477034014/unknown.png)
