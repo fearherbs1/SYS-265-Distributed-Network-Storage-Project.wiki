@@ -24,16 +24,16 @@ Load the FUSE kernel module:
 
 Setup Our firewall Rules:  
 ```
-    firewall-cmd --add-port=30638/tcp --permanent
-    firewall-cmd --add-port=30638/udp --permanent
+firewall-cmd --add-port=30638/tcp --permanent
+firewall-cmd --add-port=30638/udp --permanent
 
-    firewall-cmd --add-port=32638/udp --permanent
-    firewall-cmd --add-port=32638/tcp --permanent
+firewall-cmd --add-port=32638/udp --permanent
+firewall-cmd --add-port=32638/tcp --permanent
 
-    firewall-cmd --add-port=32640/tcp --permanent
-    firewall-cmd --add-port=32640/udp --permanent
+firewall-cmd --add-port=32640/tcp --permanent
+firewall-cmd --add-port=32640/udp --permanent
 
-    firewall-cmd --reload 
+firewall-cmd --reload 
 ```
 
 You should now see the interface at first_node_ip:30638 in a web browser
