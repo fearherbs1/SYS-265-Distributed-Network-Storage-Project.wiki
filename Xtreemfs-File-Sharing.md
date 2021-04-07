@@ -9,8 +9,8 @@ Add The Repo:
 `wget "http://download.opensuse.org/repositories/home:/xtreemfs/CentOS_7/home:xtreemfs.repo"`
   
 Install the Client and the server:  
-`yum install xtreemfs-server`
-`yum install xtreemfs-client`
+`yum install xtreemfs-server`  
+`yum install xtreemfs-client`  
 
 Start the Directory, Metadata, and OSD Services:  
 `/etc/init.d/xtreemfs-dir start`
