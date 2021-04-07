@@ -55,7 +55,7 @@ We then need to edit the OSD config to point this node at our first node.
 To do this we first open the properties file:  
 `sudo vim /etc/xos/xtreemfs/osdconfig.properties`  
 
-Then `change dir_service.host` to node 1's ip and save and exit
+Then `change dir_service.host` to node 1's ip and save and exit.  
 Example:  
 `dir_service.host = 192.168.1.100`
 
@@ -76,51 +76,61 @@ Start just the osd service using the following command:
 
 `/etc/init.d/xtreemfs-osd start`  
 
-You should now see 3 "SERVICE_TYPE_OSD" entries on the webui. This is the minimum amount we need for file replication.  
+You should now see 3 "SERVICE_TYPE_OSD" entries on the webui. This is the minimum amount we need for a fault tolerant setup for our files.  
 
 ## Setup File Replication:
 
 Go onto the first node where the client is installed and make and mount a volume. This is done with the following commands:
 
-    cd ~
+Go to our home directory:
+`cd ~`  
 
-    mkdir dfsstorage
+Create a mount path:
+`mkdir dfsstorage`  
 
-    mkfs.xtreemfs localhost/dfsstorage
+Create a volume, If you are not mounting the volume on node 1, be sure to replace `localhost` with node 1's ip address.  
+`mkfs.xtreemfs localhost/dfsstorage`  
 
-    mount.xtreemfs localhost/dfsstorage ~/dfsstorage/
+Mount the volume to the folder we created:  
+`mount.xtreemfs localhost/dfsstorage dfsstorage/`    
 
-Now we should be able to put something in the volume and replicate it. We did this with the following commands:
+Now we should be able to put something in the volume and set it to replicate across our nodes.   
+We can do this with the following commands:  
 
-    cd dfsstorage
+Enter our dir:
+`cd dfsstorage`
 
-    echo "hi here is some data" > data.txt
+Make a random text file with some data:  
+`echo "hi here is some data" > data.txt`  
 
-    check and see that the file is not replicated currently:
+Run the xtf command. Notice how the file is not replicated yet.  
+`xtfsutil dfsstorage/data.txt`  
 
-    xtfsutil dfsstorage/data.txt
+Check and see that the osd's show up and are available for replication with the following command: 
+You should see your 3 OSD nodes in the output:  
+`xtfsutil -l dfsstorage/data.txt`
 
-Check and see that the osd's show up and are available for replication with the following command:  
-    `xtfsutil -l dfsstorage/data.txt`
 
-Now set the replication mode to read/write replication with majority voting to the file with the command:
+Now set the replication mode to read/write replication with majority voting to the file with the command:  
 
-    xtfsutil -r WqRq dfsstorage/data.txt
+`xtfsutil -r WqRq dfsstorage/data.txt`    
 
-Then add our replicas using the command:
+Then add our replicas using the command:  
 
-    xtfsutil -a auto dfsstorage/data.txt
+`xtfsutil -a auto dfsstorage/data.txt`
 
-If that works then we can set our default policy to replicate all new files to the volume
-this only changes the policy for new files and not old ones. Use the following command to do so:
+If that works then we can set our default policy to replicate all new files to the volume.
+This is very useful as we do not need to replicate a file every time it is added.  
+**This only changes the policy for new files and not old ones.**  
+Use the following command to do so:  
 
-    xtfsutil --set-drp --replication-policy WqRq --replication-factor 3 dfsstorage/
+`xtfsutil --set-drp --replication-policy WqRq --replication-factor 3 dfsstorage/`  
 
 Finally, create a new file and check its policies with following set of commands:
 
-    echo "new data" > policytest.txt
+`echo "new data" > policytest.txt`  
 
-    xtfsutil -l dfsstorage/policytest.txt
+`xtfsutil -l dfsstorage/policytest.txt`  
 
 If everything is setup correctly, you should now see that the data is replicated across all 3 of the nodes!
 ![Figure 2](https://media.discordapp.net/attachments/824661154017050664/829116039932411944/unknown.png)
