@@ -3,25 +3,26 @@
 ## Set up the first node as an osd, with directory service and metadata service enabled.
 
 ### First Node Setup:
-    Add The Repo:  
-    `cd /etc/yum.repos.d/`  
-    `wget "http://download.opensuse.org/repositories/home:/xtreemfs/CentOS_7/home:xtreemfs.repo"`
+
+Add The Repo:  
+`cd /etc/yum.repos.d/`  
+`wget "http://download.opensuse.org/repositories/home:/xtreemfs/CentOS_7/home:xtreemfs.repo"`
   
-    Install the Client and the server:  
-    `yum install xtreemfs-server`
-    `yum install xtreemfs-client`
+Install the Client and the server:  
+`yum install xtreemfs-server`
+`yum install xtreemfs-client`
 
-    Start the Directory, Metadata, and OSD Services:  
-    `/etc/init.d/xtreemfs-dir start`
+Start the Directory, Metadata, and OSD Services:  
+`/etc/init.d/xtreemfs-dir start`
 
-    `/etc/init.d/xtreemfs-mrc start`
+`/etc/init.d/xtreemfs-mrc start`
 
-    `/etc/init.d/xtreemfs-osd start`
+`/etc/init.d/xtreemfs-osd start`
 
-    Load the FUSE kernel module:  
-    `modprobe fuse`  
+Load the FUSE kernel module:  
+`modprobe fuse`  
 
-    Setup Our firewall Rules:  
+Setup Our firewall Rules:  
 ```
     firewall-cmd --add-port=30638/tcp --permanent
     firewall-cmd --add-port=30638/udp --permanent
