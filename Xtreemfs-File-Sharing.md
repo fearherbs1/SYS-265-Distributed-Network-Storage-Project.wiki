@@ -82,10 +82,10 @@ You should now see 3 "SERVICE_TYPE_OSD" entries on the webui. This is the minimu
 
 Go onto the first node where the client is installed and make and mount a volume. This is done with the following commands:
 
-Go to our home directory:
+Go to our home directory:  
 `cd ~`  
 
-Create a mount path:
+Create a mount path:  
 `mkdir dfsstorage`  
 
 Create a volume, If you are not mounting the volume on node 1, be sure to replace `localhost` with node 1's ip address.  
@@ -97,7 +97,7 @@ Mount the volume to the folder we created:
 Now we should be able to put something in the volume and set it to replicate across our nodes.   
 We can do this with the following commands:  
 
-Enter our dir:
+Enter our dir:  
 `cd dfsstorage`
 
 Make a random text file with some data:  
